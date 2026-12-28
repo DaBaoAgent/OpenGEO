@@ -1,7 +1,10 @@
-# OpenGEO 交接文档
+# OpenGEO 交接文档（历史档案）
 
+> 归档状态：2026-12-28 从仓库根目录移入 `docs/`。本文是 2026-10-14 的一次性上手记录，
+> 其中的路径与「待办」多已过期（知识库已接入、图文流水线已固化、国际分发已合并）；
+> 当前入口以 [README](../README.md) 与 [docs/README.md](README.md) 为准。
+>
 > 记录时间：2026-10-14（会话环境：ccb / claude-code-best，模型 deepseek-flash）
-> 用途：明天恢复工作用。直接说「继续 OpenGEO」，让接手的会话先读本文件。
 
 ## 一句话现状
 
@@ -24,7 +27,7 @@ OpenGEO（= `AgriciDaniel/claude-blog` 本地克隆）已更新到最新 v2.3.1 
 
 3. **Blog Studio（前端面板）结论：本机暂不可用，已搁置**
    - 它是官方 Claude Code 的 mod（需官方 CLI ≥2.1.287 的 mods 支持）；本机 Claude Code 是 ccb，无 mods 基础设施（已核实源码与构建产物）。
-   - 即使换官方 Claude Code，上游公开 v2.3.1 还缺 `scripts/blog_studio_status.py`（发布缺口，configure/Run checks 必需；上游无相关 issue）。
+   - 即使换官方 Claude Code，上游公开 v2.3.1 还缺 `blog_studio_status.py`（发布缺口，configure/Run checks 必需；上游无相关 issue）。
    - 本机也未安装官方 Claude Code CLI/桌面版。此线暂缓，可随时重启（选项：向上游提 issue / 装官方 CC）。
 
 ## 二、环境验证结论（省得再查）
@@ -33,7 +36,7 @@ OpenGEO（= `AgriciDaniel/claude-blog` 本地克隆）已更新到最新 v2.3.1 
 |---|---|
 | ccb 对插件技能支持 | 支持 `${CLAUDE_SKILL_DIR}` 替换、user-invocable、插件 agents/命令加载 |
 | Python | python3 / python = 3.12.9，技能脚本依赖满足 |
-| 未装的可选依赖 | weasyprint、playwright（PDF 渲染与五道门浏览器检查用）；Google AI key（/blog image 配图用）——用到再装 |
+| 未装的可选依赖 | weasyprint、playwright（PDF 渲染与五道门浏览器检查用）；Google AI key（/blog image 配图用），用到再装 |
 | ccb 插件 CLI | `ccb plugin marketplace add/install/list/uninstall/validate` 可用 |
 | 市场源清单 | claude-plugins-official（官方）+ agricidaniel-blog（本地 OpenGEO 目录） |
 

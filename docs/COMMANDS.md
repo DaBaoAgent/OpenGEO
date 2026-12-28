@@ -1,8 +1,8 @@
 # Command Reference
 
-Complete reference for 33 skill directories (1 orchestrator + 32 sub-skills);
-31 user-facing commands. `blog-chart` is internal-only, invoked from
-blog-write/blog-rewrite.
+Complete reference for 34 skill directories (1 orchestrator + 33 sub-skills);
+31 user-facing commands. `blog-chart` and `blog-kb` are internal-only;
+`blog-chart` is invoked from blog-write/blog-rewrite.
 Every command is invoked through the main orchestrator
 (`skills/blog/SKILL.md`), which routes to the appropriate sub-skill.
 

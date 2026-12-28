@@ -32,7 +32,7 @@
 
 - 上游：<https://github.com/yikart/AiToEarn/tree/main/skills/aitoearn>（commit `625d43846ee5e1315e1177f166c9084540d075ee`）
 - 内容：`SKILL.md` + `references/`（连接、发布、运营、工具索引、媒体等指南）
-- OAuth 登录脚本：`scripts/login.py` 取自官方 Codex 插件包的同名 skill 目录（`check_connection.py`、`channel_query.py`、`finish_install.py` 为它的依赖）。它通过本机 `codex` CLI 管理 OAuth 连接；国际站用法：
+- OAuth 登录脚本：`integrations/aitoearn/skill/aitoearn/scripts/` 下的 `login.py` 取自官方 Codex 插件包的同名 skill 目录（`check_connection.py`、`channel_query.py`、`finish_install.py` 为它的依赖）。它通过本机 `codex` CLI 管理 OAuth 连接；国际站用法：
 
 ```bash
 python integrations/aitoearn/skill/aitoearn/scripts/login.py ai
@@ -78,9 +78,9 @@ python scripts/aitoearn_publish.py "out/9 轮椅尺寸怎么量" --platforms <pl
 ### Live 流程（`--publish` / `--confirm`）
 
 1. `initialize` → `tools/list`，检查所需工具
-2. `list_channel_platforms` —— 平台目录与可用的 `create_*` 工具
-3. `list_channel_accounts` —— 只取状态可用的已绑定账号
-4. `get_channel_platform` —— 读平台规则与发布模式；按 schema 把 payload 映射成该平台 `create_*_publish_flow` 的参数
+2. `list_channel_platforms`：平台目录与可用的 `create_*` 工具
+3. `list_channel_accounts`：只取状态可用的已绑定账号
+4. `get_channel_platform`：读平台规则与发布模式；按 schema 把 payload 映射成该平台 `create_*_publish_flow` 的参数
 5. 本地图片 → `request_file_upload` → 签名地址 PUT → `confirm_file_upload` 取公网 URL
 6. `create_*_publish_flow` → `publish_channel_task_now`
 7. `list_channel_publish_records` 回查状态与链接

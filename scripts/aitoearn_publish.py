@@ -930,7 +930,7 @@ def _row(package: Package, platform: str, link: str, status: str, date: str | No
         "date": date or dt.date.today().isoformat(),
         "item": package.directory.name,
         "platform": platform,
-        "link": link or "—",
+        "link": link or "-",
         "status": status.replace("|", "/").replace("\n", " "),
     }
 

@@ -30,7 +30,7 @@
 
 `integrations/aitoearn/skill/aitoearn/` 是 AiToEarn 官方 **generic、国际站 ai 版** skill 的原样副本：
 
-- 上游：<https://github.com/yikart/AiToEarn/tree/main/skills/aitoearn>（commit `625d43846ee5e1315e1177f166c9084540d075ee`）
+- 上游：<https://github.com/yikart/AiToEarn/tree/main/skills/aitoearn>（commit `625d438`，2026-12-21）
 - 内容：`SKILL.md` + `references/`（连接、发布、运营、工具索引、媒体等指南）
 - OAuth 登录脚本：`integrations/aitoearn/skill/aitoearn/scripts/` 下的 `login.py` 取自官方 Codex 插件包的同名 skill 目录（`check_connection.py`、`channel_query.py`、`finish_install.py` 为它的依赖）。它通过本机 `codex` CLI 管理 OAuth 连接；国际站用法：
 

@@ -8,7 +8,7 @@ metadata:
   homepage: https://aitoearn.ai
   vendored: true
   upstream: https://github.com/yikart/AiToEarn/tree/main/skills/aitoearn
-  upstream-version: "625d43846ee5e1315e1177f166c9084540d075ee"
+  upstream-version: "625d438 (2026-12-21)"
   note: Vendored from the official generic skill (aitoearn.ai edition) plus the official OAuth login scripts; frontmatter adapted to repo policy.
 ---
 

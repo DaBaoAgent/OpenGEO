@@ -3,7 +3,10 @@
   "mcpServers": {
     "nanobanana-mcp": {
       "command": "npx",
-      "args": ["-y", "@ycse/nanobanana-mcp@1.1.1"],
+      "args": [
+        "-y",
+        "@ycse/nanobanana-mcp@1.1.1"
+      ],
       "env": {
         "GOOGLE_AI_API_KEY": "${GOOGLE_AI_API_KEY}",
         "NANOBANANA_MODEL": "gemini-3.1-flash-image"
@@ -16,6 +19,11 @@
         "Authorization": "Bearer ${COMPANY_KB_TOKEN}"
       },
       "_comment": "Company knowledge base (text). Off-site over Tailscale, swap the host for 100.75.154.83. Binaries come from the companion file service at :8789 through skills/blog-kb/scripts/kb_client.py, because this surface carries no bytes."
+    },
+    "aitoearn": {
+      "type": "http",
+      "url": "https://aitoearn.ai/api/ai/agent/mcp",
+      "_comment": "AiToEarn international site (aitoearn.ai). Streamable HTTP + OAuth: leave auth headers empty and complete the browser OAuth prompt from the host; no API key or static bearer token belongs here. scripts/aitoearn_publish.py reads AITOEARN_MCP_TOKEN from the environment. See docs/AITOEARN.md."
     }
   }
 }

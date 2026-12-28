@@ -1,7 +1,7 @@
 ---
 name: blog
 description: >
-  Full-lifecycle blog engine with 31 sub-skills, 12 templates, 100-point scoring,
+  Full-lifecycle blog engine with 32 sub-skills, 12 templates, 100-point scoring,
   and 5 agents. Routes requests to the right sub-skill: writing, rewriting,
   analysis, outlines, audits, schema, charts, images, repurposing, AI citation
   SEO, FLOW prompts, topic clusters, and multilingual publishing. Optimized for
@@ -16,7 +16,7 @@ metadata:
   author: AgriciDaniel
   version: "2.3.1"
 user-invocable: true
-argument-hint: "[write|rewrite|analyze|brief|calendar|cannibalization|strategy|outline|seo-check|schema|repurpose|geo|image|audit|factcheck|persona|brand|discourse|taxonomy|notebooklm|audio|google|update|cluster|multilingual|translate|localize|locale-audit|flow|style|decay] [topic-or-file]"
+argument-hint: "[write|rewrite|analyze|brief|calendar|cannibalization|strategy|outline|seo-check|schema|repurpose|geo|image|audit|factcheck|persona|brand|discourse|taxonomy|notebooklm|audio|google|update|cluster|multilingual|translate|localize|locale-audit|flow|style|decay|distribute] [topic-or-file]"
 ---
 
 # Blog: Content Engine for Rankings & AI Citations
@@ -72,6 +72,7 @@ citation outcomes.
 | `/blog flow [find\|optimize\|win\|prompts\|sync]` | FLOW framework prompts (evidence-led, 30 blog-applicable) |
 | `/blog style learn <paths>` | Learn author voice profile from 5-10 posts (feeds blog-write and blog-persona) |
 | `/blog decay <current-gsc> <previous-gsc>` | Detect content decay: flag 20%+ QoQ traffic decline from GSC exports |
+| `/blog distribute <package>` | Dry-run / publish an `out/<N> <标题>/` package through AiToEarn MCP (international); writes `out/发布登记.md` |
 
 ## Orchestration Logic
 
@@ -111,6 +112,7 @@ citation outcomes.
    - `flow` / `find-leverage-optimize-win` → `blog-flow` (FLOW framework prompts)
    - `style` → `blog-style` (learn author voice profile from existing posts)
    - `decay` → `blog-decay` (content-decay detection from GSC exports)
+   - `distribute` / `social-publish` / `aitoearn` → `blog-distribute` (AiToEarn MCP distribution of an out/ package)
 
 ### Platform Detection
 
@@ -231,7 +233,7 @@ syntax, and template-specific structure.
 
 ## Sub-Skills
 
-Route user-facing commands by the command table above. The package contains 31 sub-skill directories plus this orchestrator. `blog-chart` is internal-only; `blog-image` is user-facing and also callable internally by write/rewrite. Load `${CLAUDE_SKILL_DIR}/../blog/references/orchestration-details.md` for agent roles, execution flow, internal workflows, and context-loading details.
+Route user-facing commands by the command table above. The package contains 32 sub-skill directories plus this orchestrator. `blog-chart` is internal-only; `blog-image` is user-facing and also callable internally by write/rewrite. Load `${CLAUDE_SKILL_DIR}/../blog/references/orchestration-details.md` for agent roles, execution flow, internal workflows, and context-loading details.
 
 ## Agents
 

@@ -4,8 +4,8 @@
 
 This repository contains **Claude Blog**, a Claude Code skill suite for blog content
 creation, optimization, and management. It follows the Agent Skills open standard and the
-3-layer architecture (directive, orchestration, execution). 33 skill directories
-(1 orchestrator + 32 sub-skills), 30 user-facing `/blog` commands, 5 specialized
+3-layer architecture (directive, orchestration, execution). 34 skill directories
+(1 orchestrator + 33 sub-skills), 31 user-facing `/blog` commands, 5 specialized
 subagents, 12 content templates, and 22 reference docs are dual-optimized for Google rankings
 (2026 core and spam update timeline, E-E-A-T) and AI citations (GEO/AEO). Includes FLOW framework
 integration, semantic topic-cluster planning + execution, multilingual publishing (Pro Hub
@@ -52,8 +52,9 @@ claude-blog/
   scripts/installer_ownership.py     # Shared Unix installer ownership engine
   scripts/kb_client.py               # Company knowledge base client: MCP text + file-service assets
   scripts/export_publish.py          # Publish set: drafts/<NN>-<slug> -> out/<NN>-<slug>
+  scripts/aitoearn_publish.py        # AiToEarn MCP distribution: out/<N> <标题> -> payload / publish / 发布登记.md
   # 24 scripts/*.py in total: `ls scripts/*.py | wc -l`
-  skills/                            # 33 skill directories (1 orchestrator + 32 sub-skills)
+  skills/                            # 34 skill directories (1 orchestrator + 33 sub-skills)
     blog/SKILL.md                   # Main orchestrator, routing, scoring
       references/                   # 22 on-demand knowledge files (5 in v1.8.0, 1 in v1.9.0)
       templates/                    # 12 content templates
@@ -113,6 +114,8 @@ claude-blog/
     blog-discourse/SKILL.md        # Last-30-days discourse research (v1.8.0)
     blog-style/SKILL.md            # Author voice-profile learner (v1.10.0)
     blog-decay/SKILL.md            # GSC content-decay detector (v1.10.0)
+    blog-distribute/SKILL.md       # AiToEarn MCP distribution of out/ packages
+  integrations/aitoearn/              # Local AiToEarn archive + vendored official skill under skill/aitoearn/
   agents/                            # 5 specialized subagents
     blog-researcher.md              # Statistics and source research
     blog-writer.md                  # Content generation
@@ -156,6 +159,7 @@ claude-blog/
 | `/blog discourse` | API-free last-30-days discourse research; produces DISCOURSE.md (v1.8.0) |
 | `/blog style` | Learn author voice profile from existing posts (v1.10.0) |
 | `/blog decay` | Detect content decay from GSC exports (v1.10.0) |
+| `/blog distribute` | Dry-run / publish an out/ package via AiToEarn MCP (international) |
 
 Internal capability: `blog-chart` generates inline SVG charts for `/blog write`
 and `/blog rewrite`; it is not a top-level user command.

@@ -62,6 +62,7 @@ EXPECTED_CANONICAL_COMMANDS = {
     "discourse": "blog-discourse",
     "style": "blog-style",
     "decay": "blog-decay",
+    "distribute": "blog-distribute",
 }
 
 EXPECTED_ALIASES = {

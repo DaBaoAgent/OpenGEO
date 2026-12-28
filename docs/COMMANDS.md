@@ -1,7 +1,7 @@
 # Command Reference
 
-Complete reference for 32 skill directories (1 orchestrator + 31 sub-skills);
-30 user-facing commands. `blog-chart` is internal-only, invoked from
+Complete reference for 33 skill directories (1 orchestrator + 32 sub-skills);
+31 user-facing commands. `blog-chart` is internal-only, invoked from
 blog-write/blog-rewrite.
 Every command is invoked through the main orchestrator
 (`skills/blog/SKILL.md`), which routes to the appropriate sub-skill.
@@ -51,11 +51,31 @@ Every command is invoked through the main orchestrator
 | `style learn <paths>` | blog-style | Learn author voice profile from existing posts (v1.10.0) |
 | `decay <current-gsc> <previous-gsc>` | blog-decay | Detect content decay: 20%+ QoQ decline from GSC exports (v1.10.0) |
 | `update <file>` | blog-rewrite | Update an existing post with fresh statistics (routes to rewrite) |
+| `distribute <package> [--platforms a,b] [--topics a,b] [--publish]` | blog-distribute | Dry-run / publish an `out/<N> <标题>/` package via AiToEarn MCP; writes `out/发布登记.md` |
 
 Alias: `/blog update <file>` routes to `/blog rewrite <file>` for
 freshness-focused updates.
 
 ---
+
+## /blog distribute (AiToEarn social distribution)
+
+Turns an `out/<N> <标题>/` publish package into per-platform payloads
+(title, body with `#topics`, cover, images). Default is a dry run that prints
+the payloads; live posting only happens with `--publish` (alias `--confirm`).
+
+```
+/blog distribute out/9 轮椅尺寸怎么量                        # dry-run payload preview
+/blog distribute out/9 轮椅尺寸怎么量 --platforms x,instagram
+/blog distribute out/9 轮椅尺寸怎么量 --topics 轮椅,选购 --publish
+```
+
+Live flow: `list_channel_platforms` -> `list_channel_accounts` -> platform
+`create_*_publish_flow` -> `publish_channel_task_now` ->
+`list_channel_publish_records`, with rows appended to `out/发布登记.md`.
+Channels are discovered at runtime from the authorized MCP connection; the
+OAuth bearer token comes from `AITOEARN_MCP_TOKEN` and is never stored in the
+repo. See `skills/blog-distribute/SKILL.md` and `docs/AITOEARN.md`.
 
 ## /blog brand (v1.8.0)
 

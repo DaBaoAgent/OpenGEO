@@ -1,346 +1,186 @@
-# AI Blog Writing & SEO Optimization Skill for Claude Code (`claude-blog`)
+# OpenGEO
+
+**面向中文内容团队的 GEO 图文工作台：选题、取材、写作、五道交付门、出包、分发，一条流水线走完。**
+
+OpenGEO 是 [claude-blog](https://github.com/AgriciDaniel/claude-blog)（MIT）的本地化 fork。它保留上游 34 个技能目录、5 个专职 subagent、23 份参考文档和五道交付门，并在此之上补了一条中文公司的内容产线：用公司知识库取材、本地图文发布包（docx + HTML）、国内 wechatsync 草稿同步与海外 AiToEarn MCP 分发。
 
 <p align="center">
-  <img src="assets/cover-blog.svg" alt="Claude Blog cover: AI blog writing, SEO optimization, AI citation readiness, and a 5-gate delivery contract for Claude Code" width="100%">
-</p>
-
-<p align="center">
-  <a href="https://agentskills.io"><img src="https://img.shields.io/badge/Agent%20Skills-Compatible-blue" alt="Agent Skill"></a>
-  <a href="https://github.com/AgriciDaniel/claude-blog/releases"><img src="https://img.shields.io/github/v/release/AgriciDaniel/claude-blog?label=public%20release" alt="Version"></a>
-  <a href="https://github.com/AgriciDaniel/claude-blog/actions"><img src="https://img.shields.io/github/actions/workflow/status/AgriciDaniel/claude-blog/ci.yml?branch=main&label=public%20CI" alt="CI"></a>
-  <a href="https://github.com/AgriciDaniel/claude-blog/stargazers"><img src="https://img.shields.io/github/stars/AgriciDaniel/claude-blog?style=social" alt="GitHub stars"></a>
-  <a href="https://github.com/AgriciDaniel/claude-blog/discussions"><img src="https://img.shields.io/badge/Community-GitHub%20Discussions-blue" alt="GitHub Discussions"></a>
   <img src="https://img.shields.io/badge/License-MIT-green" alt="License: MIT">
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
-  <img src="https://img.shields.io/badge/Skill%20Dirs-32-orange" alt="Skill directories: 32">
-  <img src="https://img.shields.io/badge/Sub--Skills-32-orange" alt="Sub-skills: 32">
-  <img src="https://img.shields.io/badge/Commands-30-blueviolet" alt="User-facing commands: 30">
-  <img src="https://img.shields.io/badge/Tests-pytest%20suite-brightgreen" alt="Tests: pytest suite, run it for the current count">
+  <img src="https://img.shields.io/badge/Skill%20Dirs-34-orange" alt="Skill directories: 34">
+  <img src="https://img.shields.io/badge/Sub--Skills-33-orange" alt="Sub-skills: 33">
+  <img src="https://img.shields.io/badge/Commands-31-blueviolet" alt="User-facing commands: 31">
+  <img src="https://img.shields.io/badge/Agents-5-teal" alt="Specialized agents: 5">
+  <img src="https://img.shields.io/badge/Tests-pytest%20suite-brightgreen" alt="Tests: pytest suite">
 </p>
 
-**claude-blog is a Claude Code skill suite that writes, optimizes, audits, localizes, and refreshes blog content at scale.** Every article is evaluated for Google-aligned usefulness and internal AI citation readiness heuristics. Version 2.3.1 was prepared on 2026-10-13.
+## 定位
 
-The core promise is simple: the user is never the first reviewer. A 5-gate Blog Delivery Contract scores every draft against a 100-point rubric, blocks delivery below 90, verifies artifacts and links, and iterates up to 3 times before escalation.
+- **为中文 GEO / AEO 而写**：每篇文章面向 Google 排名与 AI 引用（豆包、DeepSeek、Kimi、ChatGPT、Perplexity、AI Overviews）双向优化，事实必须能回到公司知识库里的 `doc_id`。
+- **用户永远不是第一个读者**：草稿必须先过五道交付门（格式、三视口截图、独立 reviewer 打分 ≥ 90 且零 P0、资源与链接），不过门不交付。
+- **交付物是成品发布包**：`out/<N> <中文标题>/` 里的 docx、HTML 和编号配图可以直接发布；`drafts/<NN>-<slug>/` 保留可审计的工作包与证据。
+- **分发不写死渠道**：平台与账号在运行时由 MCP 返回；国内走 wechatsync 草稿箱，海外走 AiToEarn MCP，默认 dry-run，用户确认后才发帖。
 
-This is the public, MIT-licensed distribution at
-[`AgriciDaniel/claude-blog`](https://github.com/AgriciDaniel/claude-blog).
-The publishing workflow is documented in
-[`docs/PUBLISHING.md`](docs/PUBLISHING.md).
+## 架构
 
-**Blog:** [See how claude-blog works](https://agricidaniel.com/blog/claude-code-blog-writer)
-
-<p align="center">
-  <strong><a href="https://youtu.be/7Q4GaSgUFHo">Watch video on YouTube</a></strong>
-</p>
-
-## Demo
-
-<p align="center">
-  <img src="assets/blog-command-demo.gif" alt="claude-blog command demo: routing /blog subcommands through the orchestrator" width="100%">
-</p>
-
-<p align="center">
-  <img src="assets/blog-write-demo.gif" alt="claude-blog /blog write demo: end-to-end article generation with the 5-gate Delivery Contract" width="100%">
-</p>
-
-[Watch the original demo on YouTube](https://www.youtube.com/watch?v=AeLC4iutG8w).
-
-## What It Is
-
-claude-blog is a full-lifecycle blog engine for strategy, briefs, outlines, writing, rewriting, analysis, schema, AI citation readiness, site audits, topic clusters, multilingual publishing, audio narration, and content decay detection.
-
-Current v2.3.1 shape: **34 skill directories = 1 orchestrator + 33 sub-skills; 31 user-facing /blog commands (`blog-chart` and `blog-kb` are internal, not commands).** It also includes 5 specialized agents, repository consistency and public-release validators, 23 core references, 12 templates, a pytest suite (run `python3 -m pytest --collect-only -q | tail -1` for the current count), and the bundled Claude Blog Brain at `./brain`.
-
-Every draft ships as an artifact folder with the markdown source, rendered HTML, PDF, real `hero.<ext>`, 3 viewport screenshots, `review.md`, and `preflight-report.json`. The renderer uses XSS-safe JSON-LD handling, dark-mode-aware CSS, and the same source for every output format.
-
-## Who It Is For
-
-**Solo bloggers and creators** can ship high-quality posts without spending hours on SEO, schema, source checks, and internal linking.
-
-**Marketing teams and agencies** can run consistent multi-post workflows across brands, languages, authors, and platforms with `/blog cluster`, `/blog multilingual`, `/blog persona`, `/blog brand`, and `/blog discourse`.
-
-**Claude Code skill builders** can study a layered Agent Skills architecture (a directive layer of SKILL.md files, an orchestration layer of one routing skill plus agents, and an execution layer of scripts) with orchestrator routing, sub-skill dispatch, agent handoffs, code-enforced delivery gates, installer hardening, and CI coherence checks.
-
-## Where Should a Claude Code Skill Plugin Install Itself?
-
-Most user-installable Claude Code skill plugins should ship to `~/.claude/skills/<name>/` for skill content, `~/.claude/agents/<name>.md` for agents, and `~/.claude/scripts/<helper>.py` for Python helpers.
-
-This answer is intentionally kept in the README because it demonstrates the GEO and SEO writing pattern claude-blog produces: answer-first summary, explicit paths, source-ready structure, and a compact FAQ-ready section that AI systems can quote without extra context.
-
-A condensed specimen of a generated article:
-
-```markdown
----
-title: "Where Should a Claude Code Skill Plugin Install Itself?"
-description: "A working answer to the install-path question..."
-date: "2026-05-18"
-author: "Daniel Agrici"
-tags: [claude-code, skills, plugins, installation]
-canonical: "https://example.com/blog/skill-plugin-install-path"
----
-
-## Where Should a Claude Code Skill Plugin Install Itself?
-
-The short answer: most user-installable Claude Code skill plugins
-should ship to `~/.claude/skills/<name>/` for skill content,
-`~/.claude/agents/<name>.md` for agents, and
-`~/.claude/scripts/<helper>.py` for any Python helpers.
-
-### Key Takeaways
-- `~/.claude/skills/` is the SKILL.md surface area.
-- `~/.claude/agents/` holds agent markdown files.
-- The full article includes sourced citations, FAQ, and schema JSON-LD.
+```mermaid
+flowchart LR
+  U["/blog 命令"] --> O["blog 编排器<br/>skills/blog/SKILL.md"]
+  O --> S["33 个子技能<br/>skills/blog-*/SKILL.md"]
+  O --> A["5 个 subagent<br/>agents/blog-*.md"]
+  O --> X["脚本层<br/>scripts/*.py"]
+  S --> R["23 份参考文档<br/>12 个内容模板"]
+  X --> G["五道交付门<br/>blog_preflight.py"]
 ```
 
-## Architecture
-
-<p align="center">
-  <img src="assets/diagrams/01-architecture-B.svg" alt="claude-blog system architecture: user command through orchestrator routing, sub-skill execution, agent dispatch, scripts, and 5-gate delivery contract" width="100%">
-</p>
-
-The orchestrator in `skills/blog/SKILL.md` parses `/blog` input, detects the target platform, loads only the references it needs, routes to a sub-skill, and coordinates agents plus scripts through the delivery contract.
-
-| Layer | Count | Where |
+| 层 | 数量 | 位置 |
 |---|---:|---|
-| Skill directories | 33 | `skills/blog` plus `skills/blog-*` |
-| Orchestrator | 1 | `skills/blog/SKILL.md` |
-| Sub-skills | 32 | `skills/blog-*/SKILL.md` |
-| User-facing `/blog` commands | 30 | `skills/blog/SKILL.md` routing table |
-| Internal-only sub-skills | 2 | `skills/blog-chart/SKILL.md`, `skills/blog-kb/SKILL.md` |
-| Specialized agents | 5 | `agents/blog-*.md` |
-| Root scripts | 24 | `scripts/*.py` |
-| References | 22 | `skills/blog/references/*.md` |
-| Templates | 12 | `skills/blog/templates/*.md` |
-| Tests | pytest suite | `tests/` (`python3 -m pytest --collect-only -q \| tail -1` for the count) |
+| 技能目录 | 34 | `skills/`（1 个编排器 + 33 个子技能） |
+| 用户命令 | 31 | `skills/blog/SKILL.md` 路由表 |
+| 内部子技能 | 2 | `blog-chart` 与 `blog-kb`（不暴露为 `/blog` 命令） |
+| 专职 subagent | 5 | `agents/blog-*.md` |
+| 根级脚本 | 27 | `scripts/*.py` |
+| 参考文档 | 23 | `skills/blog/references/*.md` |
+| 内容模板 | 12 | `skills/blog/templates/*.md` |
+| 测试 | pytest | `tests/`（`python3 -m pytest --collect-only -q \| tail -1`） |
 
-More architecture detail lives in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+## 工作流
 
-## 本地图文流水线（本仓库定制）
-
-这套仓库在本机被当作「图文生产 + 多平台分发」的工作台用，除了上游的博客流程，还固化了一条产出图文发布包的流水线。全部细节见 [`skills/blog/references/publish-package.md`](skills/blog/references/publish-package.md)。
-
-**产物结构**
-
-```
-out/<N> <中文标题>/
-├── <中文标题>.docx      Word 排版稿
-├── <中文标题>.html      网页版（图片走 图片/ 相对路径）
-└── 图片/01-封面.jpg、02-…、03-…
+```mermaid
+flowchart LR
+  A["选题"] --> B["取材"] --> C["写作"] --> D["五道交付门"] --> E["出包"] --> F["分发"]
 ```
 
-**一条命令出包**
+| 阶段 | 做什么 | 入口 |
+|---|---|---|
+| **选题** | 站点定位、编辑日历、主题簇、SERP 大纲 | `/blog strategy`、`/blog calendar`、`/blog cluster`、`/blog outline` |
+| **取材** | 公司知识库检索文档与图片资产，每条事实带 `doc_id` 与 `sha256`；市场与法规再查公开网络 | `scripts/kb_client.py`、`/blog brief`、`/blog discourse` |
+| **写作** | 按内容模板写作或改写，生成配图与 schema，做 AI 引用审计 | `/blog write`、`/blog rewrite`、`/blog image`、`/blog schema`、`/blog geo` |
+| **五道交付门** | 格式完整、三视口截图、独立 reviewer 打分、资源与链接校验 | `scripts/blog_preflight.py`、`agents/blog-reviewer.md` |
+| **出包** | 工作包 → 发布包（docx + HTML + 编号图片） | `scripts/build_publish_package.py`、`scripts/export_publish.py` |
+| **分发** | 国内草稿箱同步 / 海外社媒发布并登记 | wechatsync MCP、`/blog distribute` |
+
+### 五道交付门
+
+| 门 | 约束 | 实现 |
+|---|---|---|
+| 1. 能力发现 | 写作前确认工具、agent、环境变量与可选依赖 | `scripts/blog_preflight.py --gate 1` |
+| 2. 格式完整性 | `.md`、`.html`、`.pdf`、hero 图齐全；无残留标记；HTML 与 md 的摘要一致 | `scripts/blog_render.py`、`scripts/generate_hero.py`、`scripts/blog_preflight.py` |
+| 3. 视觉验证 | 375 / 768 / 1280 三视口截图，JSON-LD 合法，暗色模式成立 | `patchright` 或 `playwright` |
+| 4. 内容评审 | `blog-reviewer` 评分 ≥ 90 且零 P0，nonce 匹配，评审后草稿未被改动 | `agents/blog-reviewer.md` |
+| 5. 资源与链接 | 图片可解析、`og:image` 存在、外链策略通过、字数与 schema 一致 | `scripts/blog_preflight.py --gate 5` |
+
+顺序固定：草稿 → 解析标记与视觉 → 渲染 → 发 nonce → 评审 → 过门；任何改动后重新渲染与评审（最多 3 轮）。完整规则见 [`skills/blog/references/blog-delivery-contract.md`](skills/blog/references/blog-delivery-contract.md)。
+
+## 本地定制能力
+
+### 本地图文发布包
+
+把工作包做成 `out/<N> <中文标题>/`（docx + HTML + `图片/`）的一条命令：
 
 ```bash
 python scripts/build_publish_package.py \
   --draft drafts/08-wheelchair-measurements \
   --out-name "9 轮椅尺寸怎么量" \
-  --image-map "hero.jpg=01-封面.jpg;02-seat-size.jpg=02-座宽座深.jpg;…"
+  --image-map "hero.jpg=01-封面.jpg;02-seat-size.jpg=02-座宽座深.jpg"
 ```
 
-脚本做五件事：长边超 1400px 的图自动缩小、宽高比大于 1.55 的竖图补白边、图注拆成独立段落、图片 base64 内嵌、调 `convert_doc.py` 生成 docx 并改写 HTML 图片路径。
+目录命名与编号、图片一次性使用台账、两套内容形态（品牌种草 / 干货）、自绘示意图、Word 生成链路与已知坑，以 [`skills/blog/references/publish-package.md`](skills/blog/references/publish-package.md) 为唯一权威说明。
 
-**关键参数**
+### 公司知识库取材
 
-| 环节 | 参数 | 说明 |
-|---|---|---|
-| 正文排版 | 宋体 12pt、行高 1.75、`text-indent:2em` | 字体首项必须是 `"SimSun","宋体"`，写系统别名会回退 |
-| 标题 | `h1`~`h3` | 转 docx 后带 heading 1/2/3 样式，大纲级别正常 |
-| 图片 | base64 data URI | 用相对路径转换后 docx 里 0 张图 |
-| 图片宽度 | 引擎统一拉到 14.7cm | 竖长图需提前补白边，否则超 A4 版心 |
-| 转换 | `convert_doc.py --no-preflight --no-verify` | 偶发返回成功但产出空文档，需转临时路径验证后覆盖 |
+`scripts/kb_client.py` 把公司知识库（MCP 文本 + 文件服务图片）落成 `drafts/<NN>-<slug>/kb/` 证据包；`blog-kb` 是内部子技能。工作流与证据纪律见 [`docs/COMPANY-KB.md`](docs/COMPANY-KB.md)。
 
-**内容两种形态**
+## 命令
 
-- **品牌 / 种草 / 评测**：结尾给取车点、热线、微信和资料来源清单。
-- **干货**：结尾只留一句轻描淡写的品牌提及，**不写地址、联系方式、网址、资料来源**；品牌与产品名以示例的方式自然嵌在正文里。
+31 个用户命令，均由 `skills/blog/SKILL.md` 路由：
 
-**图片规则**
+| 命令 | 作用 |
+|---|---|
+| `/blog write <topic>` | 从零写新文章，经五道交付门交付 |
+| `/blog rewrite <file>` | 优化已有文章（`/blog update` 是它的新鲜度别名） |
+| `/blog analyze <file-or-url>` | 5 类 100 分制评分 |
+| `/blog brief <topic>` | 内容简报 |
+| `/blog outline <topic>` | SERP 大纲 |
+| `/blog calendar [monthly\|quarterly]` | 编辑日历 |
+| `/blog strategy <niche>` | 站点定位与主题规划 |
+| `/blog seo-check <file>` | 发文后 SEO 校验 |
+| `/blog schema <file>` | JSON-LD 生成 |
+| `/blog repurpose <file>` | 多平台改写 |
+| `/blog geo <file>` | AI 引用就绪度审计 |
+| `/blog audit [directory]` | 全站健康检查 |
+| `/blog cannibalization [dir]` | 关键词蚕食检测 |
+| `/blog factcheck <file>` | 统计数字核验 |
+| `/blog image [generate\|edit\|setup]` | Gemini 配图生成与编辑 |
+| `/blog persona [create\|list\|use\|show]` | 写作人格与口吻 |
+| `/blog brand [init\|show\|update]` | BRAND.md / VOICE.md 上下文 |
+| `/blog discourse <topic>` | 近 30 天舆情调研（DISCOURSE.md） |
+| `/blog taxonomy [suggest\|sync\|audit]` | CMS 标签 / 分类管理 |
+| `/blog notebooklm <question>` | NotebookLM 资料问答 |
+| `/blog audio [generate\|voices\|setup]` | Gemini TTS 音频旁白 |
+| `/blog google [command] [args]` | Google API（PSI、CrUX、GSC、GA4、NLP、YouTube 等） |
+| `/blog cluster [plan\|execute] <seed-or-plan>` | 语义主题簇规划与执行 |
+| `/blog multilingual <topic> --languages <codes>` | 多语言写作、翻译、本地化与 hreflang |
+| `/blog translate <file> --to <codes>` | SEO 翻译，保留格式 |
+| `/blog localize <file> --locale <code>` | 文化深适配 |
+| `/blog locale-audit <directory>` | 多语言 QA |
+| `/blog flow [find\|optimize\|win\|prompts\|sync]` | FLOW 框架提示词 |
+| `/blog style learn <paths>` | 从样稿学习作者口吻 |
+| `/blog decay <current-gsc> <previous-gsc>` | GSC 内容衰减检测 |
+| `/blog distribute <package>` | 发布包 → 社媒 payload / 发布（AiToEarn MCP） |
 
-一张素材只能用一篇，出包前查 `out/图片使用登记.md`、出包后立刻登记（按知识库源文件记，封面由哪张源图合成也要写）。素材不足时用 PIL 自绘示意图（白底 1200×800、深色线条 + 橙色尺寸箭头），干货篇优先用示意图。
+`blog-chart` 与 `blog-kb` 是内部子技能，不暴露为用户命令。完整参数与示例见 [`docs/COMMANDS.md`](docs/COMMANDS.md)。
 
-**多平台分发**
+## 分发
 
-生成好的 md/html 可经 `wechatsync` MCP（`list_platforms` / `check_auth` / `sync_article` / `extract_page`）推到各平台草稿箱。前提是 Chrome 开着、插件「CLI / MCP 连接」处于「等待连接」，9527 端口独占，一次调用传完多个平台。
+### 国内：wechatsync 草稿箱
 
-## 分发（AiToEarn 国际站）
+`out/` 里的 md / html 经 `wechatsync` MCP（`list_platforms` / `check_auth` / `sync_article` / `extract_page`）同步到各平台草稿箱。前提是 Chrome 开着、插件「CLI / MCP 连接」处于「等待连接」，9527 端口独占，多平台一次调用传完。细节见 [`skills/blog/references/publish-package.md`](skills/blog/references/publish-package.md) 的「同步发布」一节。
 
-发布包 `out/<N> <标题>/` 可以直接整理成社媒 payload，并通过 AiToEarn MCP（国际站 `https://aitoearn.ai/api/ai/agent/mcp`，Streamable HTTP + OAuth）发布。命令是 `/blog distribute`（子技能 `skills/blog-distribute/SKILL.md`），底层脚本 `scripts/aitoearn_publish.py`：
+### 海外：AiToEarn MCP
+
+发布包可整理成各平台 payload，通过 AiToEarn 国际站 MCP（`https://aitoearn.ai/api/ai/agent/mcp`，Streamable HTTP + OAuth）发布：
 
 ```bash
-# 默认 dry-run：只打印各平台 payload（标题、正文+#话题、封面、图片），不联网
-python scripts/aitoearn_publish.py "out/9 轮椅尺寸怎么量" --platforms x,instagram
+# 默认 dry-run：打印各平台 payload，不联网
+python scripts/aitoearn_publish.py "out/9 轮椅尺寸怎么量"
 
-# 真正发布（需用户明确确认；令牌来自环境变量 AITOEARN_MCP_TOKEN）
-python scripts/aitoearn_publish.py "out/9 轮椅尺寸怎么量" --platforms x,instagram --publish
+# 用户明确确认后才真实发布（令牌来自环境变量 AITOEARN_MCP_TOKEN）
+python scripts/aitoearn_publish.py "out/9 轮椅尺寸怎么量" --publish
 ```
 
-- 平台与账号**不写死**：发布时由 `list_channel_platforms` / `list_channel_accounts` 返回当前授权账号可用的渠道，逐个平台走 `create_*_publish_flow → publish_channel_task_now → list_channel_publish_records`。
-- 发布结果追加到 `out/发布登记.md`（日期 / 篇目 / 平台 / 链接 / 状态）。
-- 官方 AiToEarn skill（generic 国际版，含 OAuth 登录脚本）vendored 在 `integrations/aitoearn/skill/aitoearn/`；本地操作档案归档在 `integrations/aitoearn/`。
-- MCP 配置样例见 `.mcp.example.json` 的 `aitoearn` 条目，完整 OAuth 接入说明见 [`docs/AITOEARN.md`](docs/AITOEARN.md)。
+平台与账号不写死，由 `list_channel_platforms` / `list_channel_accounts` 在运行时返回；结果追加到 `out/发布登记.md`。接入、OAuth、故障排查见 [`docs/AITOEARN.md`](docs/AITOEARN.md)。
 
-## 5-Gate Delivery Contract
+## 目录结构
 
-<p align="center">
-  <img src="assets/diagrams/02-pipeline-B.svg" alt="5-gate Blog Delivery Contract pipeline: Capability Discovery, Format Completeness, Visual Verification, Content Review, Asset and Link Integrity, then user delivery" width="100%">
-</p>
-
-Every `/blog write` and `/blog rewrite` result must pass the delivery contract before it is shown to the user.
-
-| Gate | Enforces | Implementation |
-|---|---|---|
-| 1. Capability Discovery | Required tools, agents, env vars, and optional dependencies are known before writing | `scripts/blog_preflight.py --gate 1` |
-| 2. Format Completeness | `.md`, `.html`, `.pdf`, and a real hero image exist and are valid: no leftover `[IMAGE]`, `[CHART]` or `[INTERNAL-LINK]` markers, slug-style filenames, hero decodes and is at least 1200x630, PDF opens with at least one page, the HTML's `blog-source-sha256` matches the `.md`, and static HTML checks (lang, title, meta description, one H1, heading order, og tags, no noindex, alt text, no active content) | `scripts/blog_render.py`, `scripts/generate_hero.py`, `scripts/blog_preflight.py` |
-| 3. Visual Verification | Screenshots render at 375, 768, and 1280 widths, JSON-LD is valid, dark mode holds, SVGs do not overflow, no hidden article text | `patchright` or `playwright` |
-| 4. Content Review | `blog-reviewer` score is 90+ with zero P0 issues, a matching nonce, and no change to the draft after the nonce was issued (a stale review is a violation) | `agents/blog-reviewer.md` |
-| 5. Asset and Link Integrity | Images resolve, `og:image` exists, links satisfy the verified URL policy, word count matches schema within 5% | `scripts/blog_preflight.py --gate 5` |
-
-The order is fixed: draft, resolve markers and visuals, render, issue the review nonce, review, run the gates, and re-render, re-issue and re-review after any edit (maximum 3 iterations). The renderer's own footer link is checked for its scheme only, so a fully local article can pass Gate 5 offline; external links need network access, and a failure there may be a network or DNS problem rather than a dead link. The review nonce stops accidents and casual forgery; it does not stop a process running as the same user that can read its state file. The full sequence and every check live in one place: [`skills/blog/references/blog-delivery-contract.md`](skills/blog/references/blog-delivery-contract.md).
-
-Hero image ladder: Banana MCP, direct Gemini API, premium stock APIs, then Openverse. First working source wins. The ladder is specified in the same contract.
-
-## Sub-Skill Ecosystem
-
-<p align="center">
-  <img src="assets/diagrams/03-sub-skill-map-A.svg" alt="claude-blog sub-skill ecosystem: one orchestrator and 32 sub-skills in eight clusters (30 user-facing commands plus the internal blog-chart and blog-kb skills), grouped by writing, strategy, quality, AI and search, multilingual, research, media, and distribution workflows" width="100%">
-</p>
-
-The ecosystem is intentionally modular. Most commands are user-facing sub-skills. `blog-chart` and `blog-kb` are internal-only, and `blog-image` can be called both by the user and internally by write and rewrite workflows.
-
-## Commands
-
-First run: `/blog strategy <niche>` to scope the site, `/blog write <topic>` to generate a gated article, and `/blog analyze <file-or-url>` to score an existing post.
-
-| Command | What it does |
+| 路径 | 作用 |
 |---|---|
-| `/blog write <topic>` | Write a new blog post from scratch |
-| `/blog rewrite <file>` | Rewrite/optimize an existing blog post |
-| `/blog analyze <file-or-url>` | Audit blog quality with 0-100 score |
-| `/blog brief <topic>` | Generate a detailed content brief |
-| `/blog calendar [monthly\|quarterly]` | Generate an editorial calendar |
-| `/blog strategy <niche>` | Blog strategy and topic ideation |
-| `/blog outline <topic>` | Generate SERP-informed content outline |
-| `/blog seo-check <file>` | Post-writing SEO validation checklist |
-| `/blog schema <file>` | Generate JSON-LD schema markup |
-| `/blog repurpose <file>` | Repurpose content for other platforms |
-| `/blog geo <file>` | AI citation readiness audit |
-| `/blog audit [directory]` | Full-site blog health assessment |
-| `/blog cannibalization [dir]` | Detect keyword cannibalization across posts |
-| `/blog factcheck <file>` | Verify statistics against cited sources |
-| `/blog image [generate\|edit\|setup]` | AI image generation and editing via Gemini |
-| `/blog persona [create\|list\|use\|show]` | Manage writing personas and voice profiles |
-| `/blog brand [init\|show\|update]` | Generate BRAND.md + VOICE.md context files auto-loaded by all sub-skills |
-| `/blog discourse <topic>` | Research what people are actually saying about a topic in last 30 days; produces DISCOURSE.md (v1.8.0, API-free) |
-| `/blog taxonomy [suggest\|sync\|audit]` | Tag/category management across CMS platforms |
-| `/blog notebooklm <question>` | Query NotebookLM for source-grounded research |
-| `/blog audio [generate\|voices\|setup]` | Generate audio narration of blog posts |
-| `/blog google [command] [args]` | Google API data: PSI, CrUX, GSC, GA4, NLP, YouTube, Keywords |
-| `/blog update <file>` | Update existing post with fresh stats (routes to rewrite) |
-| `/blog cluster [plan\|execute] <seed-or-plan>` | Semantic topic-cluster planning + execution (hub and spoke) |
-| `/blog multilingual <topic> --languages <codes>` | Write + translate + localize + emit hreflang in one command |
-| `/blog translate <file> --to <codes>` | SEO-optimized translation with format preservation |
-| `/blog localize <file> --locale <code>` | Cultural deep-adaptation (DACH, FR, ES, JA, custom) |
-| `/blog locale-audit <directory>` | Multilingual content QA (completeness, hreflang, parity, freshness) |
-| `/blog flow [find\|optimize\|win\|prompts\|sync]` | FLOW framework prompts (evidence-led, 30 blog-applicable) |
-| `/blog style learn <paths>` | Learn author voice profile from 5-10 posts (feeds blog-write and blog-persona) |
-| `/blog decay <current-gsc> <previous-gsc>` | Detect content decay: flag 20%+ QoQ traffic decline from GSC exports |
-| `/blog distribute <package>` | Dry-run / publish an `out/<N> <标题>/` package via AiToEarn MCP (international site) |
+| `skills/`、`agents/`、`scripts/` | 技能、subagent 与脚本 |
+| `drafts/<NN>-<slug>/` | 工作包：受五道门约束的草稿、渲染产物、截图、评审、`kb/` 证据。**git 追踪** |
+| `out/<N> <中文标题>/` | 发布包：docx、HTML、编号配图，以及 `发布登记.md`、`图片使用登记.md`。**git 追踪** |
+| `docs/` | 文档与索引，入口见 [`docs/README.md`](docs/README.md) |
+| `integrations/aitoearn/` | AiToEarn 官方 skill 副本与本地操作档案 |
+| `reports/` | 审计与整备报告 |
+| `branding/`、`assets/`、`brain/` | 上游品牌资产、架构图与 Blog Brain |
 
-`/blog update` is a freshness alias routed to `blog-rewrite`; the project count is 31 user-facing `/blog` commands. `blog-chart` and `blog-kb` remain internal-only.
+`drafts/` 与 `out/` 被有意纳入版本控制：一个承载可审计的公司原件与证据，一个是交付给运营的产品；已发布内容不删、不改，后续修订以用户改后的文件为准。这也是本仓库必须保持私有的原因。
 
-Full reference: [`docs/COMMANDS.md`](docs/COMMANDS.md).
+## 安装
 
-## FLOW Framework
-
-<p align="center">
-  <img src="assets/diagrams/04-framework-B.svg" alt="FLOW framework radial wheel: Find, Leverage, Optimize, Win, with claude-blog command surfaces for Find, Optimize, Win and prompt support for Leverage" width="100%">
-</p>
-
-claude-blog integrates the FLOW framework from [`AgriciDaniel/flow`](https://github.com/AgriciDaniel/flow) (CC BY 4.0). FLOW means **Find, Leverage, Optimize, Win**. The skill surfaces Find, Optimize, and Win as `/blog flow` commands; Leverage is available as a prompt family through `/blog flow prompts` and is applied inside drafting, repurposing, and distribution workflows.
-
-## Features
-
-### v1.10 and v1.11 Highlights
-
-- **5-gate Delivery Contract**: code-enforced pre-presentation gates for format, visuals, review, assets, and links.
-- **AI Citation Readiness Heuristic**: `scripts/ai_citation_score.py` produces non-calibrated 0-100 editorial-readiness views for AI Overview, Perplexity, and ChatGPT and feeds `/blog geo`.
-- **Writing style learning**: `/blog style learn <paths>` builds an author voice profile from 5 to 10 posts.
-- **Content decay detection**: `/blog decay <current-gsc> <previous-gsc>` flags 20%+ quarter-over-quarter GSC traffic drops and suggests refresh, consolidate, or prune actions.
-- **Pre-commit quality gate**: `scripts/quality_gate.py` and `.pre-commit-config.yaml` block blog posts below score 70 before commit. The hook passes `--select` so non-post Markdown files are skipped; run directly, the gate fails closed on a bad path or a file without blog frontmatter.
-- **Brand and discourse context**: `/blog brand` writes `BRAND.md` and `VOICE.md`; `/blog discourse` writes `DISCOURSE.md`. The orchestrator loads them through fenced, nonce-bound untrusted-data handling.
-- **Multilingual and topic clusters**: `/blog multilingual`, `/blog translate`, `/blog localize`, `/blog locale-audit`, and `/blog cluster` support international hub-and-spoke publishing.
-- **Deterministic blog hygiene**: `scripts/blog_hygiene.py` can add lazy image loading and a table of contents without replacing human review.
-
-### 12 Content Templates
-
-Auto-selected by topic and intent: how-to guide, listicle, case study, comparison, pillar page, product review, thought leadership, roundup, tutorial, news analysis, data research, and FAQ knowledge base.
-
-### 5-Category Quality Scoring
-
-| Category | Points | Focus |
-|---|---:|---|
-| Content Quality | 30 | Depth, readability, originality, engagement |
-| SEO Optimization | 25 | Headings, title, keywords, links, meta |
-| E-E-A-T Signals | 15 | Author, citations, trust, evidence basis |
-| Technical Elements | 15 | Schema, images, speed, mobile, OG tags |
-| AI Citation Readiness | 15 | Evidence-backed citability, purpose fit, entity clarity |
-
-Scoring bands: Exceptional (90-100), Strong (80-89), Acceptable (70-79), Below Standard (60-69), Rewrite (<60). The delivery contract blocks delivery below 90.
-
-### More Capabilities
-
-- Advisory editorial style diagnostics for sentence-length variation, configured phrase lists, and vocabulary sampling; these never infer authorship or affect scoring.
-- Persona-driven writing with NNGroup tone dimensions, readability bands, and style enforcement.
-- `/blog factcheck` source verification with exact match, paraphrase, and not-found confidence scoring.
-- `/blog cannibalization` keyword overlap detection with merge or differentiate recommendations.
-- CMS taxonomy management for WordPress, Shopify, Ghost, Strapi, and Sanity.
-- Dual Google and AI-citation optimization, including evidence-backed explanations, intent-matched structure, optional visible Q&A, internal links, schema, and substantive maintenance.
-- Visual media through Gemini image generation, verified stock sourcing, SVG charts, YouTube embeds, and alt text requirements.
-- Google API integration across PageSpeed Insights, CrUX, Search Console, GA4, NLP, YouTube, URL Inspection, and Keyword Planner. Indexing API use is scoped to JobPosting or livestream URLs only and requires `indexing_notify.py --confirm-eligible`.
-- NotebookLM (now Gemini Notebook, `notebook.google.com`) research for source-grounded answers from user-uploaded documents.
-- Gemini TTS audio narration in summary, full-article, and two-speaker dialogue modes (default model alias `flash38`, with a `--max-chunks` cap on billed calls).
-- Platform support for Next.js MDX, Astro, Hugo, Jekyll, WordPress, Ghost, 11ty, Gatsby, and static HTML.
-
-### Methodology References
-
-| Reference | Purpose |
-|---|---|
-| `ai-slop-detection.md` | Two-tier advisory editorial pattern review; never an authorship classifier or scoring input |
-| `editorial-heuristics.md` | Nielsen-adapted 0-4 scoring with P0-P3 severity |
-| `cognitive-load.md` | Per-section concept-density scoring |
-| `research-quality.md` | Source-tier, freshness, and synthesis quality checks |
-| `synthesis-contract.md` | Research synthesis LAWs for citation-safe output |
-
-Adapted attribution lives in [`CONTRIBUTORS.md`](docs/CONTRIBUTORS.md).
-
-## Brain Provenance
-
-The Claude Blog Brain is vendored at `./brain` as a self-contained, evidence-gated Obsidian brain. It is not part of the plugin payload; all skill tooling remains scoped to `skills/`. Brain-derived updates land through reviewed reference, script, and documentation changes.
-
-## Install
-
-Plugin install. Tested on Claude Code 2.1.296. The Claude Code changelog first lists the plugin system in 2.0.12 and the `${CLAUDE_SKILL_DIR}` skill variable that these skills rely on in 2.1.69 ([changelog](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md), checked 2026-10-12), so 2.1.69 is the oldest version this README can justify and nothing older has been tested:
+插件安装（上游分发，已测 Claude Code 2.1.296）：
 
 ```bash
 /plugin marketplace add AgriciDaniel/claude-blog
 /plugin install claude-blog@agricidaniel-blog
 ```
 
-### Standalone installer (Unix, macOS, Windows)
+### 独立安装脚本（Unix、macOS、Windows）
 
-Placeholder used below: `<commit-sha-or-release-tag>` is the first release that
-contains the ownership-aware installer (`scripts/installer_ownership.py`), or a
-commit you reviewed. Prefer a full 40-character commit SHA. The first such
-release is `v2.3.0`.
+下文 `<commit-sha-or-release-tag>` 指包含 ownership-aware 安装器（`scripts/installer_ownership.py`）的首个版本 `v2.3.0` 或更新的版本，或你审阅过的提交；优先使用完整 40 位 commit SHA。
 
-> Do not install or uninstall from the `v2.2.0` tag. It predates the
-> ownership-aware installer, and its `uninstall.sh` recursively deletes whole
-> `blog` and `blog-*` skill directories, including files you added to them. An
-> existing v2.2.0 standalone install can be migrated or removed safely by the
-> newer installer; it adopts files only when their bytes match the reviewed
-> release inventory.
+> 不要用 `v2.2.0` 标签安装或卸载：它早于 ownership-aware 安装器，其 `uninstall.sh` 会递归删除整个 `blog` 与 `blog-*` 技能目录。
 
-Recommended clone, review, then install flow:
+推荐：克隆、审阅，再安装。
 
 ```bash
 git clone https://github.com/AgriciDaniel/claude-blog.git
@@ -351,7 +191,7 @@ chmod +x install.sh
 ./install.sh
 ```
 
-Download, inspect, and run on Unix and macOS:
+下载、检查并运行（Unix / macOS）：
 
 ```bash
 curl -fsSLo install.sh https://raw.githubusercontent.com/AgriciDaniel/claude-blog/main/install.sh
@@ -359,7 +199,7 @@ curl -fsSLo install.sh https://raw.githubusercontent.com/AgriciDaniel/claude-blo
 CLAUDE_BLOG_REF=<commit-sha-or-release-tag> bash install.sh
 ```
 
-One-command install on Windows PowerShell:
+Windows PowerShell：
 
 ```powershell
 $env:CLAUDE_BLOG_REF = "<commit-sha-or-release-tag>"
@@ -367,7 +207,7 @@ irm https://raw.githubusercontent.com/AgriciDaniel/claude-blog/main/install.ps1 
 pwsh -File ./install.ps1
 ```
 
-Verify the downloaded wrapper before running it:
+运行前校验包装脚本：
 
 ```bash
 curl -fsSL -o install.sh https://raw.githubusercontent.com/AgriciDaniel/claude-blog/main/install.sh
@@ -390,216 +230,51 @@ above. Compare against [the canonical file](https://github.com/AgriciDaniel/clau
 The digests are refreshed at release time; if they disagree with `main`, treat
 the commit you reviewed as the authority and report the mismatch.
 
-The Unix installer installs optional Python extras with `pip --user` (or plain
-pip inside a virtual environment), never with `sudo`; on an externally managed
-Python it prints virtual-environment steps instead. If it stops with "managed
-installation file was modified", it names the files and the safe recovery
-(`--force-adopt` on Unix, `-ForceAdopt` on Windows, for both the installer and
-the uninstaller). Each edited file is first copied to
-`~/.claude/claude-blog-backups/<timestamp>/`. `CLAUDE_BLOG_SKIP_PIP=1` skips the
-optional Python dependency step. `install.ps1` rejects a `CLAUDE_BLOG_REPO`,
-`CLAUDE_BLOG_REF` or `CLAUDE_BLOG_URL` that git could read as an option or a
-command transport; details and the exact rules are in
-[`docs/INSTALLATION.md`](docs/INSTALLATION.md).
-
-Restart Claude Code after installation to activate.
-
-Uninstall on Unix and macOS:
+卸载：
 
 ```bash
 chmod +x uninstall.sh
 ./uninstall.sh
 ```
 
-Uninstall on Windows PowerShell:
-
 ```powershell
 .\uninstall.ps1
 ```
 
-Installation details: [`docs/INSTALLATION.md`](docs/INSTALLATION.md).
+更多安装细节、CI 质量门与插件校验的已知问题见 [`docs/INSTALLATION.md`](docs/INSTALLATION.md) 与 [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md)。
 
-### Blog Studio (optional companion)
+## 质量与 CI
 
-[`plugins/blog-studio`](plugins/blog-studio) is a separate, optional Claude Code
-mod in the same marketplace. It adds a status band, a live pipeline and five-gate
-review panel, a history of past blogs, and a **Run checks** control that runs the
-strict preflight. It is not part of the `claude-blog` plugin and the standalone
-installers never enable it.
-
-```text
-/plugin marketplace add AgriciDaniel/claude-blog
-/plugin install blog-studio@agricidaniel-blog
-/blog-studio configure /path/to/claude-blog/scripts
-```
-
-It needs a Claude Code release with mods support (checked on 2.1.294 to 2.1.296,
-Linux CLI; the Desktop app is fixture-tested only). See
-[`plugins/blog-studio/README.md`](plugins/blog-studio/README.md).
-
-## Known Issues
-
-- **`claude plugin validate` rejects the name `claude-blog` on newer Claude Code.**
-  Claude Code 2.1.292 and later (checked on 2.1.292 and 2.1.296) report
-  `Plugin name "claude-blog" is reserved` because third-party plugin names that
-  start with `claude-` are reserved for Anthropic. The v2.2.0 release fails the
-  same way; Claude Code 2.1.218 passes. In maintainer testing the plugin still
-  installs and loads, so this is a validation error rather than an observed
-  install failure, but a future release could enforce it at install time. The
-  repository's own tests and `scripts/validate_public_release.py` do not depend
-  on this check. CI runs `claude plugin validate .` through
-  `.github/scripts/validate_plugin_tolerate_reserved_name.py`, which tolerates
-  exactly that reserved-name finding (once in the marketplace check and once in
-  the `plugin.json` check) plus the root `CLAUDE.md` notice, and fails on any
-  other error or warning. Details: [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md#plugin-validate-reports-claude-blog-as-reserved).
-
-## Requirements
-
-- [Claude Code](https://docs.anthropic.com/en/docs/claude-code) CLI installed and configured (tested on 2.1.296; see the version note under Install).
-- Python 3.11+ for quality scoring, the delivery contract runners, renderers, and lint.
-- Optional: `pip install -r requirements.txt` for advanced analysis, readability scoring, schema detection, and media workflows.
-
-### Automated CI Quality Gates
-
-1. **pytest**: the complete security, behavioral, regression, installer, and delivery-contract suite.
-2. **Plugin validation**: `claude plugin validate .` (tolerating only the known reserved-name finding, see Known Issues) plus manifest, marketplace, and frontmatter checks.
-3. **Stale-path lint**: catches drift in `references/`, `templates/`, command docs, and installer payloads.
-4. **Prose hygiene**: `scripts/lint_prose.py` enforces no em dash, no en dash, and no ASCII double-hyphen prose.
-5. **Secret adjudication**: `scripts/check_secrets.py` fails on unapproved detector findings and credential-shaped values without printing raw values.
-6. **Version coherence**: canonical version surfaces must all match the release version.
-7. **Command coherence**: `skills/blog/SKILL.md` and [`docs/COMMANDS.md`](docs/COMMANDS.md) must declare the same command set.
-8. **Repository consistency**: validates local reference targets, FLOW prompt locks, and reports orphaned resources without blocking.
-9. **Hash-locked dependency smoke**: installs the audio and NotebookLM locks with `--require-hashes`, then initializes google-genai, Patchright, and preflight without API calls or a browser launch.
-10. **Brain validation**: changes under `brain/**` run its pytest suite, vault lint, and report-only audit.
-
-Run locally before pushing:
+每次提交都在 CI 里运行：
 
 ```bash
+python3 scripts/validate_skills.py --root .
+python3 scripts/lint_prose.py
+python3 scripts/consistency_check.py --root .
 python3 -m pytest tests/
 python3 scripts/check_secrets.py
-python3 scripts/lint_prose.py
-claude plugin validate .
 ```
 
-## How Does claude-blog Compare?
+CI 覆盖：frontmatter 与计数契约（34 技能目录 / 31 命令）、命令一致性、prose 卫生、仓库引用一致性、安装器测试、版本一致性、secret 裁决、依赖锁冒烟与 Brain 校验。本地快速校验见 `.github/workflows/ci.yml`。
 
-This section lists only what this repository ships and how you can check each item yourself. It makes no claims about the capabilities of other products, which change and which this project has not benchmarked.
+## 文档
 
-| Capability in this repository | How to verify |
-|---|---|
-| Full article in one command with a 3-iteration repair loop | `skills/blog-write/SKILL.md`, `skills/blog/references/blog-delivery-contract.md` |
-| Source-tier rules and a `/blog factcheck` pass that fetches cited URLs | `skills/blog-factcheck/SKILL.md`, `skills/blog/references/research-quality.md` |
-| AI citation readiness heuristic (non-calibrated) | `scripts/ai_citation_score.py`, `skills/blog-geo/SKILL.md` |
-| Blocking content review: score 90+ and zero P0 issues, bound to a nonce | `agents/blog-reviewer.md`, `scripts/blog_preflight.py` Gate 4 |
-| Multilingual publishing with hreflang in one command | `skills/blog-multilingual/SKILL.md` |
-| Topic-cluster planning and execution | `skills/blog-cluster/SKILL.md` |
-| Audio narration through Gemini TTS | `skills/blog-audio/SKILL.md` |
-| Hero image ladder (Banana MCP, Gemini API, stock APIs, Openverse) | `scripts/generate_hero.py --help` |
-| Persistent brand and voice context files | `skills/blog-brand/SKILL.md` |
-| Open source under the MIT license, no subscription of its own | `LICENSE` |
+全部文档的入口：[`docs/README.md`](docs/README.md)。常用入口：
 
-Maintainer opinion, written 2026-10-12 and not a benchmark: direct prompting is faster for a single throwaway draft, hosted writing tools are easier for non-developers, and building your own pipeline is more flexible for unusual needs. claude-blog is aimed at people who already use Claude Code and want a repeatable, gated workflow they can read and change.
+- [架构](docs/ARCHITECTURE.md) 与 [命令参考](docs/COMMANDS.md)
+- [本地图文发布包](skills/blog/references/publish-package.md)
+- [公司知识库取材](docs/COMPANY-KB.md)
+- [AiToEarn 国际分发](docs/AITOEARN.md)
+- [安装](docs/INSTALLATION.md)、[排错](docs/TROUBLESHOOTING.md)、[MCP 集成](docs/MCP-INTEGRATION.md)
+- [历史交接档案](docs/HANDOVER.md)
 
-## Frequently Asked Questions
+## 致谢与上游归因
 
-### What is claude-blog?
-
-claude-blog is a Claude Code skill suite for writing, optimizing, and auditing blog content. Drafts go through a 5-gate delivery contract, including an independent review that must score 90/100 or higher with no P0 issues, before they are presented to you.
-
-### How is claude-blog different from prompting Claude or ChatGPT directly?
-
-Direct prompting gives you one draft from one prompt. claude-blog gives you a structured pipeline (see the verifiable list above): research with sourced statistics, outline approval, draft generation, multi-pass quality scoring, advisory editorial pattern review, fact verification, schema injection, and a blocking review that iterates up to 3 times before delivery.
-
-### Is claude-blog free and open source?
-
-Yes. [`AgriciDaniel/claude-blog`](https://github.com/AgriciDaniel/claude-blog)
-is MIT-licensed and available to anyone using Claude Code.
-
-### What blog platforms does claude-blog support?
-
-Next.js MDX, Astro, Hugo, Jekyll, WordPress, Ghost, 11ty, Gatsby, and static HTML. The orchestrator auto-detects the platform and adjusts frontmatter, image embedding, and schema injection.
-
-### Does claude-blog hallucinate statistics?
-
-The workflow is designed to block invented numbers. `/blog factcheck` fetches cited source URLs and scores each claim as exact match, paraphrase, or not found. `blog-reviewer` treats a load-bearing claim without adequate source support as a P0 issue, which blocks delivery.
-
-### What is the 5-gate Blog Delivery Contract?
-
-It is a pre-presentation pipeline for Capability Discovery, Format Completeness, Visual Verification, Content Review, and Asset and Link Integrity. The orchestrator iterates up to 3 times on any gate failure before escalating to you, and any edit after the review means re-rendering and re-reviewing. Full spec: [`skills/blog/references/blog-delivery-contract.md`](skills/blog/references/blog-delivery-contract.md).
-
-### Can I use claude-blog in multiple languages?
-
-Yes. `/blog multilingual <topic> --languages <codes>` writes the post, translates it while preserving frontmatter and schema, runs cultural adaptation per locale, and emits hreflang tags plus a CMS-ready language map.
-
-### How do I cite claude-blog in academic work?
-
-See [How To Cite](#how-to-cite) or [`CITATION.cff`](CITATION.cff). GitHub also surfaces the citation through the public mirror.
-
-### Is claude-blog secure to install?
-
-The recommended flow downloads the installer as a file so you can inspect it before execution. The installers use ownership-verified payload copies, manifest-backed uninstall, backups before any forced replacement, and regression tests; pin `CLAUDE_BLOG_REF` to a reviewed commit SHA (never the `v2.2.0` tag, whose `uninstall.sh` predates these protections). See [`SECURITY.md`](.github/SECURITY.md).
-
-## Documentation Index
-
-- [Installation Guide](docs/INSTALLATION.md): Unix, macOS, Windows, manual install, and reproducible `uv` setup.
-- [Command Reference](docs/COMMANDS.md): Full command reference with examples.
-- [Architecture](docs/ARCHITECTURE.md): System design and component overview.
-- [Publishing Workflow](docs/PUBLISHING.md): Private-to-public release flow.
-- [Templates](docs/TEMPLATES.md): Template reference and customization.
-- [Troubleshooting](docs/TROUBLESHOOTING.md): Common issues and fixes.
-- [MCP Integration](docs/MCP-INTEGRATION.md): Optional MCP server setup.
-- [Company KB Grounding](docs/COMPANY-KB.md): Grounding drafts in the company knowledge base.
-- [AiToEarn MCP Distribution](docs/AITOEARN.md): 国际站 aitoearn.ai 的 MCP/OAuth 接入、官方 skill（vendored）与 `/blog distribute` 脚本用法。
-- [Publish Package & 图文流水线](skills/blog/references/publish-package.md): 发布包结构、编号规则、图片一次性使用台账、docx 生成参数与已知坑、wechatsync 分发。
-- [Demo](docs/DEMO.md): Worked end-to-end example.
-
-## How To Cite
-
-If you use claude-blog in research or production, please cite the project:
-
-```bibtex
-@software{Agrici_claude_blog_2026,
-  author       = {Agrici, Daniel},
-  title        = {claude-blog: AI Blog Writing and SEO Optimization Skill for Claude Code},
-  year         = {2026},
-  url          = {https://github.com/AgriciDaniel/claude-blog},
-  version      = {2.3.1},
-  license      = {MIT}
-}
-```
-
-GitHub also surfaces the structured [`CITATION.cff`](CITATION.cff) file via "Cite this repository" on the public mirror page.
-
-## Security & Code of Conduct
-
-- **Security policy and threat model**: [`SECURITY.md`](.github/SECURITY.md). To report a vulnerability privately, follow the disclosure procedure there.
-- **Code of Conduct**: [`CODE_OF_CONDUCT.md`](.github/CODE_OF_CONDUCT.md). Contributor Covenant.
-
-## Contributing
-
-Contributions are welcome. See [`CONTRIBUTING.md`](.github/CONTRIBUTING.md) for guidelines. Before opening a PR:
-
-1. Run `python3 -m pytest tests/` and confirm the full suite passes.
-2. Run `python3 scripts/lint_prose.py` and confirm zero violations.
-3. Run `claude plugin validate .`.
-4. Bump versions coherently if you touch user-visible counts or behavior.
+- **[claude-blog](https://github.com/AgriciDaniel/claude-blog)**（v2.3.1，MIT，© Daniel Agrici）：本仓库的技能骨架、五道交付门、脚本与测试均来自它；`LICENSE` 与 `NOTICE` 保留上游许可与第三方方法归因（impeccable、last30days-skill 等）。
+- **[FLOW framework](https://github.com/AgriciDaniel/flow)**（CC BY 4.0）：`skills/blog-flow/references/` 同步自它的提示词。
+- **AiToEarn 官方 skill**：`integrations/aitoearn/skill/aitoearn/` 是 [yikart/AiToEarn](https://github.com/yikart/AiToEarn) 的 generic 国际版副本，上游 license 为 Proprietary，仅作本地接入参考，版权归 AiToEarn。
+- 上游引用格式见 `CITATION.cff`。
 
 ## License
 
-MIT License. See [`LICENSE`](LICENSE).
-
-## Related Projects
-
-- **[Rankenstein](https://rankenstein.pro)**: GUI-based content publishing workflow.
-- **[FLOW framework](https://github.com/AgriciDaniel/flow)**: Evidence-led Find, Leverage, Optimize, Win prompts (CC BY 4.0).
-- **[Claude Ads](https://github.com/AgriciDaniel/claude-ads)** and **[Claude SEO](https://github.com/AgriciDaniel/claude-seo)**: sibling Claude Code skills.
-- **[AI Marketing Hub](https://www.skool.com/ai-marketing-hub)**: Free community for AI-powered marketing.
-
-## Author
-
-Built by [Daniel Agrici](https://agricidaniel.com/about), AI Workflow Architect, with Claude Code.
-
-- [Blog](https://agricidaniel.com/blog): Deep dives on AI marketing automation.
-- [YouTube](https://www.youtube.com/@AgriciDaniel): Tutorials and demos.
-- [All open-source tools](https://github.com/AgriciDaniel): Other Claude Code skills.
-- [AI Marketing Hub](https://www.skool.com/ai-marketing-hub): Free community for AI-powered marketing.
+MIT License，见 [`LICENSE`](LICENSE) 与 [`NOTICE`](NOTICE)。

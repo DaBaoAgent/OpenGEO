@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add AiToEarn international distribution: `skills/blog-distribute` (`/blog distribute`),
+  `scripts/aitoearn_publish.py` (stdlib, dry-run by default, results appended to
+  `out/发布登记.md`), the vendored official skill under `integrations/aitoearn/`, and
+  `docs/AITOEARN.md`. Platforms and accounts are resolved at runtime from the authorized
+  MCP connection; nothing is hard-coded and no credential lives in the repository.
+- Add the local publish package pipeline: `scripts/build_publish_package.py` turns a draft
+  folder into `out/<N> <中文标题>/` (docx + HTML + numbered images), with the rules kept in
+  `skills/blog/references/publish-package.md`.
+- Add `docs/README.md` as the documentation index (local customization docs, upstream docs,
+  audit records, repository folder purposes).
 - Ground drafts in the company knowledge base: `scripts/kb_client.py` (stdlib only; MCP text
   over `:8788`, binaries over `:8789`), the internal `blog-kb` sub-skill that wraps it,
   `docs/COMPANY-KB.md`, and the `company_kb` server in `.mcp.example.json`.
@@ -48,6 +58,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Reorganize `README.md` as the OpenGEO entry point: one-line positioning, architecture,
+  the six-stage workflow (选题, 取材, 写作, 五道交付门, 出包, 分发), the 31-command table,
+  domestic wechatsync and international AiToEarn distribution, and upstream attribution.
+  The install digest and `CLAUDE_BLOG_REF` contract blocks are preserved; publish-package
+  details stay in their single source and are linked from the README.
+- Move the 2026-10-14 handover note from the repository root to `docs/HANDOVER.md` and mark
+  it as an archived record.
+- Align component counts across `docs/ARCHITECTURE.md`, `docs/COMMANDS.md` and `CLAUDE.md`
+  (34 skill directories, 33 sub-skills, 31 user commands, 27 root scripts, 23 references) and
+  list the blog-distribute, AiToEarn and publish-package scripts in the architecture tables.
 - Turn off Dependabot version-update PRs (`open-pull-requests-limit: 0`). Hash-locked pip bumps need a maintainer relock, so the PRs only added notifications. Vulnerability alerts stay on.
 - Refresh the Google and audio dependency floors and their hash locks: `google-genai` 2.29.0, `google-auth` 2.61.0, `google-auth-oauthlib` >=1.5.0, `google-auth-httplib2` >=0.4.4. The locks stay on releases at least a week old.
 - Move the reviewed `actions/setup-node` pin to v7.1.0 (`949feb2`).

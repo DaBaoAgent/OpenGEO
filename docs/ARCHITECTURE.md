@@ -30,8 +30,8 @@ The Claude Blog Brain is vendored at `./brain` as a self-contained, evidence-gat
               |                                            |
               v                                            v
 +----------------------------+            +---------------------------+
-|   33 Skill Directories     |            |    On-Demand References   |
-|  1 orchestrator + 32       |            |  skills/blog/references/*.md     |
+|   34 Skill Directories     |            |    On-Demand References   |
+|  1 orchestrator + 33       |            |  skills/blog/references/*.md     |
 |  sub-skills                |            |  skills/blog/templates/*.md      |
 |  write    rewrite          |            |                           |
 |  analyze  brief            |            |  23 references loaded     |
@@ -53,7 +53,7 @@ The Claude Blog Brain is vendored at `./brain` as a self-contained, evidence-gat
        |          |
        v          v
 +------------------+  +------------------------+
-|  5 Subagents     |  |  24 root-level Scripts  |
+|  5 Subagents     |  |  27 root-level Scripts  |
 |  agents/*.md     |  |  scripts/*.py          |
 |                  |  |                        |
 |  blog-researcher |  |  analyze_blog          |
@@ -93,7 +93,7 @@ The entry point for all `/blog` commands. Responsibilities:
 The orchestrator is a Claude Code skill with YAML frontmatter defining its
 name, description, trigger phrases, and allowed tools.
 
-### 2. Skill Directories (33 total: 1 orchestrator + 32 sub-skills; 30 user-facing commands)
+### 2. Skill Directories (34 total: 1 orchestrator + 33 sub-skills; 31 user-facing commands)
 
 **Location**: `skills/blog-*/SKILL.md` (and `skills/blog/SKILL.md` for the orchestrator)
 
@@ -138,6 +138,7 @@ Each sub-skill is a standalone Claude Code skill with its own:
 | blog-discourse | API-free last-30-days discourse research (Reddit, X, YouTube, etc.) | v1.8.0 |
 | blog-style | Learn author voice profiles from existing posts | v1.10.0 |
 | blog-decay | Detect GSC content decay and prioritize refresh candidates | v1.10.0 |
+| blog-distribute | Build per-platform social payloads from an `out/<N> <标题>/` package and publish through AiToEarn MCP (dry-run by default) | v2.3.2 |
 
 ### 3. Subagents (5)
 
@@ -160,7 +161,7 @@ and `agents/blog-translator.md`).
 Agents are defined as markdown files with YAML frontmatter specifying their
 name, description, and available tools.
 
-### 4. Reference Files (22)
+### 4. Reference Files (23)
 
 **Location**: `skills/blog/references/*.md`
 
@@ -190,11 +191,11 @@ Structural templates for different content types. Each template defines
 section structure, word count targets, and format-specific guidance.
 See [TEMPLATES.md](TEMPLATES.md) for the full reference.
 
-### 6. Root-Level Python Scripts (24)
+### 6. Root-Level Python Scripts (27)
 
 **Location**: `scripts/*.py`
 
-Twenty-four Python helpers live at the repository root (count them with
+Twenty-seven Python helpers live at the repository root (count them with
 `ls scripts/*.py | wc -l`; `scripts/windows_installer_ownership.ps1` is the
 PowerShell twin of the ownership engine and is not counted). They support the
 orchestrator, the delivery contract, the installers and the CI checks.
@@ -204,6 +205,8 @@ dependencies are stdlib-only or narrowly pinned.
 | Script | Purpose | Introduced |
 |---|---|---|
 | `analyze_blog.py` | 5-category 100-point quality scoring; batch mode; JSON/markdown/table output | v1.0.0 |
+| `aitoearn_publish.py` | AiToEarn MCP distribution: turn an out package into per-platform payloads, publish with explicit confirmation, record results | v2.3.2 |
+| `build_publish_package.py` | Build the local publish package (docx + HTML + numbered images) from a draft folder | v2.3.2 |
 | `ai_citation_score.py` | Non-calibrated AI citation readiness heuristic, 0-100 per post | v1.10.0 |
 | `blog_hygiene.py` | Optional deterministic hygiene: lazy-load images and auto-TOC | v1.11.0 |
 | `blog_preflight.py` | Runs the 5-gate Blog Delivery Contract (Gates 1, 2, 3, 5 plus the Gate 4 nonce and digest checks); `--init-review-nonce` issues the review nonce | v1.9.0 |
@@ -522,7 +525,8 @@ After installation, `claude-blog` occupies this structure inside `~/.claude/`:
 │   ├── blog-brand/SKILL.md             # v1.8.0
 │   ├── blog-discourse/SKILL.md         # v1.8.0
 │   ├── blog-style/SKILL.md             # v1.10.0
-│   └── blog-decay/SKILL.md             # v1.10.0
+│   ├── blog-decay/SKILL.md             # v1.10.0
+│   └── blog-distribute/SKILL.md        # v2.3.2
 └── agents/
     ├── blog-researcher.md
     ├── blog-writer.md
@@ -531,11 +535,11 @@ After installation, `claude-blog` occupies this structure inside `~/.claude/`:
     └── blog-translator.md              # v1.7.0
 ```
 
-**Component counts**: 33 skill directories (1 orchestrator + 32 sub-skills);
-30 user-facing commands (`blog-chart` and `blog-kb` are internal); 5 agents (blog-researcher,
+**Component counts**: 34 skill directories (1 orchestrator + 33 sub-skills);
+31 user-facing commands (`blog-chart` and `blog-kb` are internal); 5 agents (blog-researcher,
 blog-writer, blog-seo, blog-reviewer, blog-translator); 23 references in
 `skills/blog/references/` (plus per-sub-skill references and the synced FLOW
-prompts under `skills/blog-flow/references/`); 12 content templates; 23
+prompts under `skills/blog-flow/references/`); 12 content templates; 27
 root-level Python scripts (the table in section 6; `ls scripts/*.py | wc -l`)
 plus per-sub-skill scripts under `blog-google/`, `blog-notebooklm/`,
 `blog-audio/`, `blog-image/` and `blog-flow/`. Only the reference

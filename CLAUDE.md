@@ -53,10 +53,10 @@ claude-blog/
   scripts/kb_client.py               # Company knowledge base client: MCP text + file-service assets
   scripts/export_publish.py          # Publish set: drafts/<NN>-<slug> -> out/<NN>-<slug>
   scripts/aitoearn_publish.py        # AiToEarn MCP distribution: out/<N> <标题> -> payload / publish / 发布登记.md
-  # 24 scripts/*.py in total: `ls scripts/*.py | wc -l`
+  # 27 scripts/*.py in total: `ls scripts/*.py | wc -l`
   skills/                            # 34 skill directories (1 orchestrator + 33 sub-skills)
     blog/SKILL.md                   # Main orchestrator, routing, scoring
-      references/                   # 22 on-demand knowledge files (5 in v1.8.0, 1 in v1.9.0)
+      references/                   # 23 on-demand knowledge files (5 in v1.8.0, 1 in v1.9.0, publish-package)
       templates/                    # 12 content templates
     blog-write/SKILL.md            # Write new articles from scratch
     blog-rewrite/SKILL.md         # Optimize existing blog posts

@@ -49,7 +49,7 @@ The publishing workflow is documented in
 
 claude-blog is a full-lifecycle blog engine for strategy, briefs, outlines, writing, rewriting, analysis, schema, AI citation readiness, site audits, topic clusters, multilingual publishing, audio narration, and content decay detection.
 
-Current v2.3.1 shape: **33 skill directories = 1 orchestrator + 32 sub-skills; 30 user-facing /blog commands (`blog-chart` and `blog-kb` are internal, not commands).** It also includes 5 specialized agents, repository consistency and public-release validators, 22 core references, 12 templates, a pytest suite (run `python3 -m pytest --collect-only -q | tail -1` for the current count), and the bundled Claude Blog Brain at `./brain`.
+Current v2.3.1 shape: **34 skill directories = 1 orchestrator + 33 sub-skills; 31 user-facing /blog commands (`blog-chart` and `blog-kb` are internal, not commands).** It also includes 5 specialized agents, repository consistency and public-release validators, 23 core references, 12 templates, a pytest suite (run `python3 -m pytest --collect-only -q | tail -1` for the current count), and the bundled Claude Blog Brain at `./brain`.
 
 Every draft ships as an artifact folder with the markdown source, rendered HTML, PDF, real `hero.<ext>`, 3 viewport screenshots, `review.md`, and `preflight-report.json`. The renderer uses XSS-safe JSON-LD handling, dark-mode-aware CSS, and the same source for every output format.
 
@@ -162,6 +162,23 @@ python scripts/build_publish_package.py \
 
 生成好的 md/html 可经 `wechatsync` MCP（`list_platforms` / `check_auth` / `sync_article` / `extract_page`）推到各平台草稿箱。前提是 Chrome 开着、插件「CLI / MCP 连接」处于「等待连接」，9527 端口独占，一次调用传完多个平台。
 
+## 分发（AiToEarn 国际站）
+
+发布包 `out/<N> <标题>/` 可以直接整理成社媒 payload，并通过 AiToEarn MCP（国际站 `https://aitoearn.ai/api/ai/agent/mcp`，Streamable HTTP + OAuth）发布。命令是 `/blog distribute`（子技能 `skills/blog-distribute/SKILL.md`），底层脚本 `scripts/aitoearn_publish.py`：
+
+```bash
+# 默认 dry-run：只打印各平台 payload（标题、正文+#话题、封面、图片），不联网
+python scripts/aitoearn_publish.py "out/9 轮椅尺寸怎么量" --platforms x,instagram
+
+# 真正发布（需用户明确确认；令牌来自环境变量 AITOEARN_MCP_TOKEN）
+python scripts/aitoearn_publish.py "out/9 轮椅尺寸怎么量" --platforms x,instagram --publish
+```
+
+- 平台与账号**不写死**：发布时由 `list_channel_platforms` / `list_channel_accounts` 返回当前授权账号可用的渠道，逐个平台走 `create_*_publish_flow → publish_channel_task_now → list_channel_publish_records`。
+- 发布结果追加到 `out/发布登记.md`（日期 / 篇目 / 平台 / 链接 / 状态）。
+- 官方 AiToEarn skill（generic 国际版，含 OAuth 登录脚本）vendored 在 `integrations/aitoearn/skill/aitoearn/`；本地操作档案归档在 `integrations/aitoearn/`。
+- MCP 配置样例见 `.mcp.example.json` 的 `aitoearn` 条目，完整 OAuth 接入说明见 [`docs/AITOEARN.md`](docs/AITOEARN.md)。
+
 ## 5-Gate Delivery Contract
 
 <p align="center">
@@ -227,8 +244,9 @@ First run: `/blog strategy <niche>` to scope the site, `/blog write <topic>` to 
 | `/blog flow [find\|optimize\|win\|prompts\|sync]` | FLOW framework prompts (evidence-led, 30 blog-applicable) |
 | `/blog style learn <paths>` | Learn author voice profile from 5-10 posts (feeds blog-write and blog-persona) |
 | `/blog decay <current-gsc> <previous-gsc>` | Detect content decay: flag 20%+ QoQ traffic decline from GSC exports |
+| `/blog distribute <package>` | Dry-run / publish an `out/<N> <标题>/` package via AiToEarn MCP (international site) |
 
-`/blog update` is a freshness alias routed to `blog-rewrite`; the project count remains 30 user-facing `/blog` commands. `blog-chart` and `blog-kb` remain internal-only.
+`/blog update` is a freshness alias routed to `blog-rewrite`; the project count is 31 user-facing `/blog` commands. `blog-chart` and `blog-kb` remain internal-only.
 
 Full reference: [`docs/COMMANDS.md`](docs/COMMANDS.md).
 
@@ -531,6 +549,7 @@ The recommended flow downloads the installer as a file so you can inspect it bef
 - [Troubleshooting](docs/TROUBLESHOOTING.md): Common issues and fixes.
 - [MCP Integration](docs/MCP-INTEGRATION.md): Optional MCP server setup.
 - [Company KB Grounding](docs/COMPANY-KB.md): Grounding drafts in the company knowledge base.
+- [AiToEarn MCP Distribution](docs/AITOEARN.md): 国际站 aitoearn.ai 的 MCP/OAuth 接入、官方 skill（vendored）与 `/blog distribute` 脚本用法。
 - [Publish Package & 图文流水线](skills/blog/references/publish-package.md): 发布包结构、编号规则、图片一次性使用台账、docx 生成参数与已知坑、wechatsync 分发。
 - [Demo](docs/DEMO.md): Worked end-to-end example.
 

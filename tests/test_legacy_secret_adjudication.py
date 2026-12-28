@@ -89,3 +89,21 @@ def test_rendered_digest_meta_is_adjudicated_only_for_blog_meta_tags():
     unrelated = f'<meta name="api-token" content="{digest}">'
     assert not POLICY.is_adjudicated("out/01-a/a.html", policy_type, unrelated)
     assert not POLICY.is_adjudicated("out/01-a/a.html", policy_type, digest)
+
+
+@pytest.mark.parametrize("field", ["artifact_sha256", "source_sha256"])
+def test_kb_evidence_digests_are_adjudicated_only_in_kb_evidence_files(field):
+    line = f'      "{field}": "' + "a1" * 32 + '",'
+    finding = {"type": "Hex High Entropy String"}
+    path = "drafts/01-kunshan-suzhou-wheelchair-rental/kb/kb-evidence.json"
+    assert POLICY.is_adjudicated(path, finding, line)
+    assert not POLICY.is_adjudicated(
+        path, finding, line.replace("a1" * 32, "a1" * 31)
+    )
+    assert not POLICY.is_adjudicated(
+        path, finding, line.replace(field, "unknown_digest")
+    )
+    assert not POLICY.is_adjudicated(
+        "drafts/01-kunshan-suzhou-wheelchair-rental/kb/other.json", finding, line
+    )
+    assert not POLICY.is_adjudicated(path, {"type": "Secret Keyword"}, line)

@@ -34,7 +34,7 @@ The Claude Blog Brain is vendored at `./brain` as a self-contained, evidence-gat
 |  1 orchestrator + 32       |            |  skills/blog/references/*.md     |
 |  sub-skills                |            |  skills/blog/templates/*.md      |
 |  write    rewrite          |            |                           |
-|  analyze  brief            |            |  22 references loaded     |
+|  analyze  brief            |            |  23 references loaded     |
 |  calendar strategy         |            |  on demand (RAG pattern)  |
 |  outline  seo-check        |            |  12 content templates     |
 |  schema   repurpose        |            +---------------------------+
@@ -165,7 +165,7 @@ name, description, and available tools.
 **Location**: `skills/blog/references/*.md`
 
 Knowledge documents loaded on demand (RAG-style; not preloaded into context).
-22 references in `skills/blog/references/` cover SEO landscape, GEO/AEO,
+23 references in `skills/blog/references/` cover SEO landscape, GEO/AEO,
 content rules, visual media, schema, E-E-A-T, platform guides, distribution,
 internal linking, FLOW prompts, video embeds, AI-slop detection, editorial
 heuristics, cognitive load, research quality, synthesis contract, and the
@@ -533,7 +533,7 @@ After installation, `claude-blog` occupies this structure inside `~/.claude/`:
 
 **Component counts**: 33 skill directories (1 orchestrator + 32 sub-skills);
 30 user-facing commands (`blog-chart` and `blog-kb` are internal); 5 agents (blog-researcher,
-blog-writer, blog-seo, blog-reviewer, blog-translator); 22 references in
+blog-writer, blog-seo, blog-reviewer, blog-translator); 23 references in
 `skills/blog/references/` (plus per-sub-skill references and the synced FLOW
 prompts under `skills/blog-flow/references/`); 12 content templates; 23
 root-level Python scripts (the table in section 6; `ls scripts/*.py | wc -l`)

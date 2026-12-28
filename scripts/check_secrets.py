@@ -43,6 +43,14 @@ RENDERED_DIGEST_META_RE = re.compile(
     r'<meta\s+name="blog-(?:source|body)-sha256"\s+content="[0-9a-f]{64}"',
     re.IGNORECASE,
 )
+# Knowledge-base evidence bundles record content digests of local source and
+# derived image files under these two names. Only those exact field names, in
+# a drafts/<NN>-<slug>/kb/kb-evidence.json file, are adjudicated.
+KB_EVIDENCE_PATH_RE = re.compile(r"^drafts/[^/]+/kb/kb-evidence\.json$")
+KB_EVIDENCE_DIGEST_RE = re.compile(
+    r'"(?:artifact_sha256|source_sha256)"\s*:\s*"[0-9a-f]{64}"',
+    re.IGNORECASE,
+)
 LEGACY_COMMIT_LINE_RE = re.compile(
     r"""\s*(?:(?:"(?:commit|revision)"|\$Baseline)\s*(?::|=)\s*|assert\s+)?["'](?P<commit>[0-9a-f]{40})["'](?:\s+in\s+source)?\s*,?\s*"""
 )
@@ -143,6 +151,7 @@ def is_adjudicated(path: str, finding: dict[str, object], line: str) -> bool:
             or ACTION_PIN_RE.search(line)
             or ACTION_EXPECTATION_RE.search(line)
             or RENDERED_DIGEST_META_RE.search(line)
+            or (KB_EVIDENCE_PATH_RE.match(path) is not None and KB_EVIDENCE_DIGEST_RE.search(line) is not None)
             or reviewed_commit
         )
     if finding_type == "Secret Keyword":

@@ -1,7 +1,7 @@
 ---
 name: blog
 description: >
-  Full-lifecycle blog engine with 31 sub-skills, 12 templates, 100-point scoring,
+  Full-lifecycle blog engine with 32 sub-skills, 12 templates, 100-point scoring,
   and 5 agents. Routes requests to the right sub-skill: writing, rewriting,
   analysis, outlines, audits, schema, charts, images, repurposing, AI citation
   SEO, FLOW prompts, topic clusters, and multilingual publishing. Optimized for
@@ -16,7 +16,7 @@ metadata:
   author: AgriciDaniel
   version: "2.3.1"
 user-invocable: true
-argument-hint: "[write|rewrite|analyze|brief|calendar|cannibalization|strategy|outline|seo-check|schema|repurpose|geo|image|audit|factcheck|persona|brand|discourse|taxonomy|notebooklm|audio|google|update|cluster|multilingual|translate|localize|locale-audit|flow|style|decay] [topic-or-file]"
+argument-hint: "[write|rewrite|analyze|brief|calendar|cannibalization|strategy|outline|seo-check|schema|repurpose|geo|image|audit|factcheck|persona|brand|discourse|taxonomy|notebooklm|audio|google|update|cluster|multilingual|translate|localize|locale-audit|flow|style|decay|distribute] [topic-or-file]"
 ---
 
 # Blog: Content Engine for Rankings & AI Citations
@@ -72,6 +72,7 @@ citation outcomes.
 | `/blog flow [find\|optimize\|win\|prompts\|sync]` | FLOW framework prompts (evidence-led, 30 blog-applicable) |
 | `/blog style learn <paths>` | Learn author voice profile from 5-10 posts (feeds blog-write and blog-persona) |
 | `/blog decay <current-gsc> <previous-gsc>` | Detect content decay: flag 20%+ QoQ traffic decline from GSC exports |
+| `/blog distribute <package>` | Dry-run / publish an `out/<N> <标题>/` package through AiToEarn MCP (international); writes `out/发布登记.md` |
 
 ## Orchestration Logic
 
@@ -111,6 +112,7 @@ citation outcomes.
    - `flow` / `find-leverage-optimize-win` → `blog-flow` (FLOW framework prompts)
    - `style` → `blog-style` (learn author voice profile from existing posts)
    - `decay` → `blog-decay` (content-decay detection from GSC exports)
+   - `distribute` / `social-publish` / `aitoearn` → `blog-distribute` (AiToEarn MCP distribution of an out/ package)
 
 ### Platform Detection
 
@@ -176,7 +178,7 @@ Score with `${CLAUDE_SKILL_DIR}/../blog/references/quality-scoring.md`: Content 
 
 ## Reference Files
 
-Load on-demand as needed (22 references, load only what the task needs):
+Load on-demand as needed (23 references, load only what the task needs):
 
 - `${CLAUDE_SKILL_DIR}/../blog/references/google-landscape-2026.md`: source-governed 2026 Search
   updates, reporting anomalies, structured data, and API currentness
@@ -231,7 +233,7 @@ syntax, and template-specific structure.
 
 ## Sub-Skills
 
-Route user-facing commands by the command table above. The package contains 31 sub-skill directories plus this orchestrator. `blog-chart` is internal-only; `blog-image` is user-facing and also callable internally by write/rewrite. Load `${CLAUDE_SKILL_DIR}/../blog/references/orchestration-details.md` for agent roles, execution flow, internal workflows, and context-loading details.
+Route user-facing commands by the command table above. The package contains 32 sub-skill directories plus this orchestrator. `blog-chart` is internal-only; `blog-image` is user-facing and also callable internally by write/rewrite. Load `${CLAUDE_SKILL_DIR}/../blog/references/orchestration-details.md` for agent roles, execution flow, internal workflows, and context-loading details.
 
 ## Agents
 
@@ -275,7 +277,7 @@ Never run a helper through a path relative to the current project.
 5. **Review**: spawn `blog-reviewer` with the draft path, the reference roots and `$NONCE`. It returns text; you save it verbatim to `D/review.md`. The reviewer never writes files.
 6. **Gates**: `python3 "$BLOG_SCRIPT_DIR/blog_preflight.py" --draft "$D" --strict` (add `--repair-attempt` inside the repair loop).
 7. **Loop**: on a block, fix and repeat from step 2 or 3. Any change to `S.md`, `S.html`, `S.pdf` or the hero requires a re-render, a re-init of the nonce and a re-review (the gate checks stored digests and fails otherwise). Maximum 3 iterations; on the third failure stop and present the diagnostic instead of the draft.
-8. **Publish package**: once the gates pass, build `out/<N> <中文标题>/` holding the Word document, the HTML page and `图片/`. Run `python scripts/build_publish_package.py --draft <draft dir> --out-name "<N> <中文标题>" --image-map "hero.jpg=01-封面.jpg;…"`; it renders the document HTML, embeds images, converts to `.docx` and rewrites the HTML image paths. Before choosing `N`, list `out/` and take the highest existing number plus one (the user creates folders himself). Images are single-use: check `out/图片使用登记.md` first and register every new source after packing. Two content shapes exist — brand/story/review posts end with locations, hotline, WeChat and a source list, while 干货 posts end with one light brand line and carry no address, contact, URL or source list. Details, parameters and known pitfalls live in `${CLAUDE_SKILL_DIR}/references/publish-package.md`.
+8. **Publish package**: once the gates pass, build `out/<N> <中文标题>/` holding the Word document, the HTML page and `图片/`. Run `python scripts/build_publish_package.py --draft <draft dir> --out-name "<N> <中文标题>" --image-map "hero.jpg=01-封面.jpg;…"`; it renders the document HTML, embeds images, converts to `.docx` and rewrites the HTML image paths. Before choosing `N`, list `out/` and take the highest existing number plus one (the user creates folders himself). Images are single-use: check `out/图片使用登记.md` first and register every new source after packing. Two content shapes exist - brand/story/review posts end with locations, hotline, WeChat and a source list, while 干货 posts end with one light brand line and carry no address, contact, URL or source list. Details, parameters and known pitfalls live in `${CLAUDE_SKILL_DIR}/references/publish-package.md`.
 
 Deliver the content, scorecard, `preview/*.png` and improvement notes ONLY when all gates pass. The gates review first, not the user. The nonce stops accidents and casual forgery; it does not stop a process running as the same user that can read the verifier state file.
 

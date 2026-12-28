@@ -178,7 +178,7 @@ Score with `${CLAUDE_SKILL_DIR}/../blog/references/quality-scoring.md`: Content 
 
 ## Reference Files
 
-Load on-demand as needed (22 references, load only what the task needs):
+Load on-demand as needed (23 references, load only what the task needs):
 
 - `${CLAUDE_SKILL_DIR}/../blog/references/google-landscape-2026.md`: source-governed 2026 Search
   updates, reporting anomalies, structured data, and API currentness
